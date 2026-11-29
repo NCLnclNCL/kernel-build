@@ -1,5 +1,5 @@
 
-name: Kernel Build realme c3 4.9
+name: Kernel Build realme c3 4.14
 on:
   workflow_dispatch:
     inputs:
@@ -67,9 +67,9 @@ jobs:
       uses: actions/cache@v4
       with:
           path: ~/.ccache
-          key: ${{ runner.os }}-clang-ccache-realme-v${{ vars.VERSION }}
+          key: ${{ runner.os }}-clang-ccache-realme-c3-v${{ vars.VERSION }}
           restore-keys: |
-            ${{ runner.os }}-clang-ccache-realme-v${{ vars.VERSION }}
+            ${{ runner.os }}-clang-ccache-realme-c3-v${{ vars.VERSION }}
             
     - name: Install python2
       if: steps.cache.outputs.cache-hit != 'true'
@@ -132,7 +132,7 @@ jobs:
       run: |
         cd $GITHUB_WORKSPACE/project/AnyKernel3
         cp $GITHUB_WORKSPACE/project/Image.gz-dtb-ksu Image.gz-dtb
-        zip -r9 $GITHUB_WORKSPACE/project/kernel-realme-4.9.zip -- *
+        zip -r9 $GITHUB_WORKSPACE/project/kernel-realme-4.14.zip -- *
         
     - name: Upload Release
       uses: softprops/action-gh-release@v1
