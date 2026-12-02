@@ -18,45 +18,52 @@ jobs:
             libc6-dev-i386 lib32ncurses5-dev \
             x11proto-core-dev libx11-dev lib32z1-dev \
             libgl1-mesa-dev libxml2-utils xsltproc \
-            unzip fontconfig python3 python-is-python2 \
-            bc ccache libssl-dev
+            unzip fontconfig python3 bc \
+            libssl-dev rsync
 
       - name: Setup repo
         run: |
           mkdir -p ~/bin
-          curl https://storage.googleapis.com/git-repo-downloads/repo \
-            > ~/bin/repo
-          chmod a+x ~/bin/repo
+          curl -L https://storage.googleapis.com/git-repo-downloads/repo \
+            -o ~/bin/repo
+          chmod +x ~/bin/repo
           echo "$HOME/bin" >> $GITHUB_PATH
 
       - name: Initialize PBRP
         run: |
           mkdir android
           cd android
-          repo init -u https://github.com/PitchBlackRecoveryProject/manifest_pb.git \
+          repo init \
+            -u https://github.com/PitchBlackRecoveryProject/manifest_pb.git \
             -b android-10.0 --depth=1
+
+      - name: Sync sources
+        working-directory: android
+        run: |
           repo sync -c --force-sync --no-clone-bundle \
             --no-tags -j2
+
+      - name: Clone device tree
+        working-directory: android
+        run: |
+          git clone \
+            https://github.com/ManshuTyagi/device_realme_RMX2175-pbrp \
+            -b android-10.0 --depth=1 \
+            device/realme/RMX2175
 
       - name: Clone PBRP vendor
         working-directory: android
         run: |
-          git clone https://github.com/PitchBlackRecoveryProject/vendor_pb \
+          git clone \
+            https://github.com/PitchBlackRecoveryProject/vendor_pb \
             -b pb-10.0 --depth=1 vendor/pb
-          rm -f vendor/pb/vendorsetup.sh
 
-      - name: Clone RMX2175 device tree
-        working-directory: android
-        run: |
-          git clone https://github.com/lbule/android_device_realme_rmx2175 \
-            -b twrp-10 --depth=1 device/realme/rmx2175
-
-      - name: Build PBRP
+      - name: Build recovery
         working-directory: android
         run: |
           export ALLOW_MISSING_DEPENDENCIES=true
           source build/envsetup.sh
-          lunch omni_rmx2175-eng
+          lunch omni_RMX2175-eng
           make -j2 recoveryimage
 
       - name: Upload recovery
@@ -64,6 +71,5 @@ jobs:
         with:
           name: PBRP-RMX2175
           path: |
-            android/out/target/product/rmx2175/recovery.img
-            android/out/target/product/rmx2175/PitchBlack*.zip
-          if-no-files-found: warn
+            android/out/target/product/RMX2175/recovery.img
+          if-no-files-found: error
