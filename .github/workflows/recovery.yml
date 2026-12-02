@@ -51,12 +51,6 @@ jobs:
             -b android-10.0 --depth=1 \
             device/realme/RMX2175
 
-      - name: Clone PBRP vendor
-        working-directory: android
-        run: |
-          git clone \
-            https://github.com/PitchBlackRecoveryProject/vendor_pb \
-            -b pb-10.0 --depth=1 vendor/pb
 
       - name: Build recovery
         working-directory: android
