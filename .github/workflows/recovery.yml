@@ -1,0 +1,69 @@
+
+name: Build PBRP RMX2175
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            git-core gnupg flex bison build-essential \
+            zip curl zlib1g-dev gcc-multilib g++-multilib \
+            libc6-dev-i386 lib32ncurses5-dev \
+            x11proto-core-dev libx11-dev lib32z1-dev \
+            libgl1-mesa-dev libxml2-utils xsltproc \
+            unzip fontconfig python3 python-is-python2 \
+            bc ccache libssl-dev
+
+      - name: Setup repo
+        run: |
+          mkdir -p ~/bin
+          curl https://storage.googleapis.com/git-repo-downloads/repo \
+            > ~/bin/repo
+          chmod a+x ~/bin/repo
+          echo "$HOME/bin" >> $GITHUB_PATH
+
+      - name: Initialize PBRP
+        run: |
+          mkdir android
+          cd android
+          repo init -u https://github.com/PitchBlackRecoveryProject/manifest_pb.git \
+            -b android-10.0 --depth=1
+          repo sync -c --force-sync --no-clone-bundle \
+            --no-tags -j2
+
+      - name: Clone PBRP vendor
+        working-directory: android
+        run: |
+          git clone https://github.com/PitchBlackRecoveryProject/vendor_pb \
+            -b pb-10.0 --depth=1 vendor/pb
+          rm -f vendor/pb/vendorsetup.sh
+
+      - name: Clone RMX2175 device tree
+        working-directory: android
+        run: |
+          git clone https://github.com/lbule/android_device_realme_rmx2175 \
+            -b twrp-10 --depth=1 device/realme/rmx2175
+
+      - name: Build PBRP
+        working-directory: android
+        run: |
+          export ALLOW_MISSING_DEPENDENCIES=true
+          source build/envsetup.sh
+          lunch omni_rmx2175-eng
+          make -j2 recoveryimage
+
+      - name: Upload recovery
+        uses: actions/upload-artifact@v4
+        with:
+          name: PBRP-RMX2175
+          path: |
+            android/out/target/product/rmx2175/recovery.img
+            android/out/target/product/rmx2175/PitchBlack*.zip
+          if-no-files-found: warn
