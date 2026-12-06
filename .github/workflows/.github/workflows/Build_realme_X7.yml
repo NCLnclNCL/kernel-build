@@ -1,5 +1,5 @@
 
-name: Kernel Build realme c3 4.14
+name: Kernel Build realme x7 4.14
 on:
   workflow_dispatch:
     inputs:
@@ -14,7 +14,7 @@ on:
       KERNEL_DEFCONFIG:
         description: 'KERNEL_DEFCONFIG'
         required: true
-        default: 'oppo6769_defconfig'
+        default: 'oppo6853_defconfig'
       KERNEL_HOTFIX:
         description: 'KERNEL_HOTFIX'
         required: false
@@ -47,7 +47,7 @@ jobs:
         path: |
           ${{ github.workspace }}/project/linux
           ${{ github.workspace }}/project/AnyKernel3
-        key: kernel-${{ runner.os }}-realme-4.14.141-v${{ vars.VERSION }}-${{ github.event.inputs.KERNEL_BRANCH }}-${{ github.event.inputs.KERNEL_REPO }}
+        key: kernel-${{ runner.os }}-realme-4.14.141-5G-v${{ vars.VERSION }}-${{ github.event.inputs.KERNEL_BRANCH }}-${{ github.event.inputs.KERNEL_REPO }}
         
     - name: Cache Toolchain
       id: cache
@@ -67,9 +67,9 @@ jobs:
       uses: actions/cache@v4
       with:
           path: ~/.ccache
-          key: ${{ runner.os }}-clang-ccache-realme-c3-v${{ vars.VERSION }}
+          key: ${{ runner.os }}-clang-ccache-realme-x7-v${{ vars.VERSION }}
           restore-keys: |
-            ${{ runner.os }}-clang-ccache-realme-c3-v${{ vars.VERSION }}
+            ${{ runner.os }}-clang-ccache-realme-x7-v${{ vars.VERSION }}
             
     - name: Install python2
       if: steps.cache.outputs.cache-hit != 'true'
@@ -107,10 +107,10 @@ jobs:
         git clone -b ${{ github.event.inputs.KERNEL_BRANCH }} ${{ github.event.inputs.KERNEL_REPO }} linux --depth=1 &> /dev/null
         git clone -b Old https://github.com/NCLnclNCL/AnyKernel3 AnyKernel3 --depth=1 &> /dev/null
         
-    - name: Add ksu + susfs
-      run: | 
-       cd $GITHUB_WORKSPACE/project/linux
-       curl -LSs "https://raw.githubusercontent.com/NCLnclNCL/KernelSU/main/kernel/setup.sh" | bash -s main
+    #- name: Add ksu + susfs
+      #run: | 
+       #cd $GITHUB_WORKSPACE/project/linux
+       #curl -LSs "https://raw.githubusercontent.com/NCLnclNCL/KernelSU/main/kernel/setup.sh" | bash -s main
     - name: Building Kernel
       run: |
         cd $GITHUB_WORKSPACE/project/linux
@@ -132,15 +132,15 @@ jobs:
       run: |
         cd $GITHUB_WORKSPACE/project/AnyKernel3
         cp $GITHUB_WORKSPACE/project/Image.gz-dtb-ksu Image.gz-dtb
-        zip -r9 $GITHUB_WORKSPACE/project/kernel-realme-4.14.zip -- *
+        zip -r9 $GITHUB_WORKSPACE/project/kernel-realme-4.14-5g.zip -- *
         
     - name: Upload Release
       uses: softprops/action-gh-release@v1
       with:
         files: |
         
-          ${{ github.workspace }}/project/kernel-realme-4.14.zip
-        name: Kernel 4.14.141-${{ env.BUILD_DATE }}
+          ${{ github.workspace }}/project/kernel-realme-4.14-5g.zip
+        name: Kernel 4.14.141-5g-${{ env.BUILD_DATE }}
         tag_name: ${{ env.BUILD_DATE }}
         body: |
           Repo: ${{ github.event.inputs.KERNEL_REPO }}
