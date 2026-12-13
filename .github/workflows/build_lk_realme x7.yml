@@ -26,6 +26,7 @@ jobs:
         git clone https://github.com/NCLnclNCL/kaeru.git kaeru && cd kaeru
         git pull
         pip install -r $GITHUB_WORKSPACE/project/kaeru/utils/requirements.txt
+        export DEBUG=1
         python $GITHUB_WORKSPACE/project/kaeru/utils/build.py rmx2176 $GITHUB_WORKSPACE/project/kaeru/files/lk_rmx2176cn_q.img
         zip -r9 $GITHUB_WORKSPACE/project/lk.zip -- *
     - name: Upload Release
