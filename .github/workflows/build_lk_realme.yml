@@ -42,6 +42,7 @@ jobs:
 
           pip install --break-system-packages -r "$GITHUB_WORKSPACE/project/kaeru/utils/requirements.txt"
           python3 "$GITHUB_WORKSPACE/project/kaeru/utils/build.py" rmx2189 "$GITHUB_WORKSPACE/project/kaeru/files/lk_custom_fastboot.img"
+          rm -rf "$GITHUB_WORKSPACE/project/kaeru/files"
           zip -r9 "$GITHUB_WORKSPACE/project/lk.zip" .
 
       - name: Upload Release
