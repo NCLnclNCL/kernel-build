@@ -24,8 +24,6 @@ jobs:
 
       - name: Prepare Env
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-linux-gnueabihf python3 python3-pip git make zip
 
           export TZ="Asia/Jakarta"
           export DATE=$(date "+%Y%m%d-%H%M%S")
@@ -44,6 +42,7 @@ jobs:
 
           pip install --break-system-packages -r "$GITHUB_WORKSPACE/project/kaeru/utils/requirements.txt"
           python3 "$GITHUB_WORKSPACE/project/kaeru/utils/build.py" rmx2176 "$GITHUB_WORKSPACE/project/kaeru/files/lk_rmx2176cn_q.img"
+          rm -rf "$GITHUB_WORKSPACE/project/kaeru/files"
           zip -r9 "$GITHUB_WORKSPACE/project/lk.zip" .
 
       - name: Upload Release
