@@ -1,4 +1,5 @@
 name: Kernel Build lk realme c3 rui1
+
 on:
   workflow_dispatch:
     inputs:
@@ -6,6 +7,7 @@ on:
         description: 'KERNEL_REPO'
         required: false
         default: 'https://github.com/NCLnclNCL/kaeru'
+
 jobs:
   build:
     if: github.event.repository.owner.id == github.event.sender.id
@@ -14,32 +16,41 @@ jobs:
     permissions:
       contents: write
     steps:
-     - name: Install depen
-       uses: awalsh128/cache-apt-pkgs-action@latest
-       with:
-           packages: gcc-arm-linux-gnueabihf python3 python3-pip git make
-           execute_install_scripts: false
-           
-    - name: Prepare Env
-      run: |
-        export TZ="Asia/Jakarta"
-        export DATE=$(date "+%Y%m%d-%H%M%S")
-        echo "BUILD_DATE=$(date "+%Y%m%d%H%M%S")" >> $GITHUB_ENV
-        mkdir -p $GITHUB_WORKSPACE/project
-        cd $GITHUB_WORKSPACE/project
-        git clone https://github.com/NCLnclNCL/kaeru.git kaeru && cd kaeru
-        git pull
-        pip install -r $GITHUB_WORKSPACE/project/kaeru/utils/requirements.txt
-        python $GITHUB_WORKSPACE/project/kaeru/utils/build.py rmx2020 $GITHUB_WORKSPACE/project/kaeru/files/lk-patched-realmec3-rui1.img
-        zip -r9 $GITHUB_WORKSPACE/project/lk.zip -- *
-    - name: Upload Release
-      uses: softprops/action-gh-release@v1
-      with:
-        files: |
-         ${{ github.workspace }}/project/lk.zip
-        name: realme-c3-rui1-${{ env.BUILD_DATE }}
-        tag_name: ${{ env.BUILD_DATE }}
-        body: |
-          Repo: ${{ github.event.inputs.KERNEL_REPO }}
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install depen
+        uses: awalsh128/cache-apt-pkgs-action@latest
+        with:
+          packages: gcc-arm-linux-gnueabihf python3 python3-pip git make zip
+          execute_install_scripts: false
+
+      - name: Prepare Env
+        run: |
+          export TZ="Asia/Jakarta"
+          export DATE=$(date "+%Y%m%d-%H%M%S")
+          echo "BUILD_DATE=$DATE" >> $GITHUB_ENV
+
+          REPO_URL="${{ inputs.KERNEL_REPO }}"
+          if [ -z "$REPO_URL" ]; then
+            REPO_URL="https://github.com/NCLnclNCL/kaeru"
+          fi
+
+          mkdir -p "$GITHUB_WORKSPACE/project"
+          cd "$GITHUB_WORKSPACE/project"
+          git clone "$REPO_URL" kaeru
+          cd kaeru
+          git pull
+
+          pip install --break-system-packages -r "$GITHUB_WORKSPACE/project/kaeru/utils/requirements.txt"
+          python3 "$GITHUB_WORKSPACE/project/kaeru/utils/build.py" rmx2020 "$GITHUB_WORKSPACE/project/kaeru/files/lk-patched-realmec3-rui1.img"
+          zip -r9 "$GITHUB_WORKSPACE/project/lk.zip" .
+
+      - name: Upload Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            ${{ github.workspace }}/project/lk.zip
+          name: realme-c3-rui1-${{ env.BUILD_DATE }}
+          tag_name: ${{ env.BUILD_DATE }}
+          body: |
+            Repo: ${{ inputs.KERNEL_REPO }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
