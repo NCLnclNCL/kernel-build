@@ -24,8 +24,6 @@ jobs:
 
       - name: Prepare Env
         run: |
-          sudo apt-get update
-          sudo apt-get install -y gcc-arm-linux-gnueabihf python3 python3-pip git make zip
 
           export TZ="Asia/Jakarta"
           export DATE=$(date "+%Y%m%d-%H%M%S")
