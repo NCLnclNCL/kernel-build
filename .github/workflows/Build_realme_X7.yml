@@ -140,6 +140,7 @@ jobs:
         cd $GITHUB_WORKSPACE/project/kernel-build/files
         
         7z x boot_x7-5g.zip   
+        chmod +x magiskboot
         ./magiskboot unpack boot_x7-5g.img
         # Repack
         ./magiskboot repack boot.img
