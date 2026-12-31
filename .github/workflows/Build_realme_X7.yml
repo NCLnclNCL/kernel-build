@@ -135,7 +135,9 @@ jobs:
         zip -r9 $GITHUB_WORKSPACE/project/kernel-realme-4.14-5g.zip -- *
     - name: boot.img
       run: |
-        cd $GITHUB_WORKSPACE/files
+        cd $GITHUB_WORKSPACE/project
+        git clone -b files https://github.com/NCLnclNCL/kernel-build kernel-build --depth=1 &> /dev/null
+        cd $GITHUB_WORKSPACE/project/kernel-build
         7z x boot_x7-5g.zip   
         ./magiskboot unpack boot_x7-5g.img
         # Replace kernel with compiled Image.gz-dtb
