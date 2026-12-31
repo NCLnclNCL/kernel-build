@@ -137,7 +137,8 @@ jobs:
       run: |
         cd $GITHUB_WORKSPACE/project
         git clone -b files https://github.com/NCLnclNCL/kernel-build kernel-build --depth=1 &> /dev/null
-        cd $GITHUB_WORKSPACE/project/kernel-build
+        cd $GITHUB_WORKSPACE/project/kernel-build/files
+        
         7z x boot_x7-5g.zip   
         ./magiskboot unpack boot_x7-5g.img
         # Replace kernel with compiled Image.gz-dtb
