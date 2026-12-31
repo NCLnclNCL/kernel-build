@@ -142,10 +142,10 @@ jobs:
         7z x boot_x7-5g.zip   
         chmod +x magiskboot
         ./magiskboot unpack boot_x7-5g.img
-        # Repack
-        ./magiskboot repack boot.img
         # Replace kernel with compiled Image.gz-dtb
         cp $GITHUB_WORKSPACE/project/Image.gz-dtb-ksu kernel
+        # Repack
+        ./magiskboot repack boot_x7-5g.img
         # Rename output
         mv new-boot.img boot-x7-5g-ksu.img
 
