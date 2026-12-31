@@ -155,7 +155,7 @@ jobs:
         files: |
         
           ${{ github.workspace }}/project/kernel-realme-4.14-5g.zip
-          ${{ github.workspace }}/project/files/boot-x7-5g-ksu.img
+          ${{ github.workspace }}/project/kernel-build/files/boot-x7-5g-ksu.img
         name: Kernel 4.14.141-5g-${{ env.BUILD_DATE }}
         tag_name: ${{ env.BUILD_DATE }}
         body: |
