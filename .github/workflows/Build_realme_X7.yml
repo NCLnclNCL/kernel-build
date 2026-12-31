@@ -133,6 +133,18 @@ jobs:
         cd $GITHUB_WORKSPACE/project/AnyKernel3
         cp $GITHUB_WORKSPACE/project/Image.gz-dtb-ksu Image.gz-dtb
         zip -r9 $GITHUB_WORKSPACE/project/kernel-realme-4.14-5g.zip -- *
+    - name: boot.img
+      run: |
+        cd $GITHUB_WORKSPACE/project/files
+        7z x boot_x7-5g.zip   
+        ./magiskboot unpack boot_x7-5g.img
+        # Replace kernel with compiled Image.gz-dtb
+        cp $GITHUB_WORKSPACE/project/Image.gz-dtb-ksu kernel
+        # Repack
+        ./magiskboot repack boot.img
+        # Rename output
+        mv new-boot.img boot-x7-5g-ksu.img
+
         
     - name: Upload Release
       uses: softprops/action-gh-release@v1
@@ -140,6 +152,7 @@ jobs:
         files: |
         
           ${{ github.workspace }}/project/kernel-realme-4.14-5g.zip
+          ${{ github.workspace }}/project/files/boot-x7-5g-ksu.img
         name: Kernel 4.14.141-5g-${{ env.BUILD_DATE }}
         tag_name: ${{ env.BUILD_DATE }}
         body: |
